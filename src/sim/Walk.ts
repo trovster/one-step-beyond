@@ -10,6 +10,8 @@ const LEVEL = 0.2, NEED = 0.3
 export const GENTLE = 0.6, FIRM = 1, HARD = 1.15
 /** What's left after a push that was too hard. */
 const UNTIDY = 0.45
+/** Stairs from a push to a rest, more or less, however well it's nudged. */
+const REST = 24
 /** What a nudge gives, and how long before and after a landing still counts, in seconds. */
 const NUDGE = 0.15, EARLY = 0.17, LATE = 0.22
 /** Seconds to lean back and go, and to settle. */
@@ -30,6 +32,8 @@ export class Walk {
   x: number
   /** The stair the free end is going to. */
   to: number
+  /** The stair it was last pushed from. */
+  from: number
   /** From 0 to 1 through a step. */
   t = TOP
   energy = 0
@@ -48,13 +52,17 @@ export class Walk {
   private last = 0
   private clock = 0
   private hard = false
+  /** How far this push goes: 1 is the usual. */
+  private luck = 1
+  /** The stair where it stops, however much energy it has. */
+  private rest = 0
   private nudged = false
   private lean = 0
   private leaning = 0
 
   constructor(spring: Spring, stairs: readonly Stair[], surface: Surface, at = 0) {
     this.spring = spring; this.stairs = stairs; this.surface = surface
-    this.at = this.to = clamp(Math.round(at), 0, stairs.length - 1); this.x = this.stair.stand
+    this.at = this.to = this.from = clamp(Math.round(at), 0, stairs.length - 1); this.x = this.stair.stand
   }
 
   get stair() { return this.stairs[this.at]! }
@@ -64,9 +72,11 @@ export class Walk {
   /** Seconds for the step it's on. A tired spring takes a little longer. */
   get beat() { return this.spring.beat[(this.at + (this.swapped ? 1 : 0)) % this.spring.beat.length]! * (1 + 0.3 * (1 - clamp(this.energy)) ** 2) * (this.hard ? 1.2 : 1) }
 
-  /** Sets it off. False if it isn't waiting for one. */
-  push(power: number) {
+  /** Sets it off. False if it isn't waiting for one. `chance` is from 0 to 1, and 0.5 goes the usual way. */
+  push(power: number, chance = Math.random()) {
     if (!this.ready) return false
+    this.luck = 1 + this.spring.vary * (2 * chance - 1)
+    this.from = this.at; this.rest = Math.min(this.stairs.length - 1, this.at + Math.round(REST * this.luck))
     this.hard = power > HARD
     this.energy = clamp(power, NEED, FIRM); this.steps = 0
     this.leaning = this.lean + this.pull; this.pull = 0
@@ -106,18 +116,18 @@ export class Walk {
     if (before < LAND && this.t >= LAND) { this.steps++; this.say(this.hard ? 'hop' : 'land', this.energy, this.to) }
     if (this.t < 1) return
     // The coils have all gone across, and the ends swap over.
-    const over = this.t - 1, run = there.stand - this.x, drop = this.stair.y - there.y, keep = this.spring.keep * GRIP[this.surface]
+    const over = this.t - 1, run = there.stand - this.x, drop = this.stair.y - there.y, keep = (this.spring.keep * GRIP[this.surface]) ** (1 / this.luck)
     this.energy = this.hard ? UNTIDY : this.energy * keep + (1 - keep) * LEVEL * slope(run, drop)
     this.back = run; this.last = drop; this.at = this.to; this.x = there.stand
     this.swapped = !this.swapped; this.nudged = this.hard = false
     this.t = over
-    if (there.rest || this.energy < NEED) { this.energy = 0; this.t = 0; this.begin('stopping') } else this.aim()
+    if (this.at === this.rest || this.energy < NEED) { this.energy = 0; this.t = 0; this.begin('stopping') } else this.aim()
   }
-  /** The next stair for the free end. It never goes past a rest. */
+  /** The next stair for the free end. It never goes past its rest. */
   private aim() {
     const reach = this.hard ? Math.max(2, this.spring.reach) : this.spring.reach
     this.to = this.at + 1
-    while (this.to < this.at + reach && !this.stairs[this.to]!.rest) this.to++
+    while (this.to < this.at + reach && this.to < this.rest) this.to++
   }
   private begin(doing: Doing) { this.doing = doing; this.clock = 0 }
   private say(type: Happening, strength: number, stair = this.at) { this.events.push({ type, stair, strength }) }

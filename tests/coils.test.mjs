@@ -5,14 +5,10 @@ import { modules } from './harness.mjs'
 const { server, result: [{ coil, points, STRIDE }, { SPRINGS }, { STAIRCASES }] } = await modules(['sim/Coils', 'sim/Springs', 'sim/Stairs'])
 after(() => server.close())
 
-/** Every different step that a spring can take on the real stairs, with the stairs under it. */
+/** Every different step that a spring can take on the real stairs, with the stairs under it. It can rest on any of them, so any step can be a short one. */
 function steps(reach) {
   const found = new Map()
-  for (const { stairs } of Object.values(STAIRCASES)) for (let i = 1; i < stairs.length - 1; i++) {
-    if (stairs[i].rest) continue
-    let from = i, to = i
-    do from--; while (from > i - reach && !stairs[from].rest)
-    do to++; while (to < i + reach && !stairs[to].rest)
+  for (const { stairs } of Object.values(STAIRCASES)) for (let i = 1; i < stairs.length - 1; i++) for (let from = Math.max(0, i - reach); from < i; from++) for (let to = i + 1; to <= Math.min(i + reach, stairs.length - 1); to++) {
     const x = stairs[i].stand, y = stairs[i].y
     const step = { run: stairs[to].stand - x, drop: y - stairs[to].y, back: x - stairs[from].stand, last: stairs[from].y - y }
     found.set(Object.values(step).map(v => v.toFixed(2)).join(), { step, floor: at => { for (let k = from; k < to; k++) if (at + x < stairs[k].x + stairs[k].deep) return stairs[k].y - y; return stairs[to].y - y } })

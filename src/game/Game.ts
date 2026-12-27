@@ -275,7 +275,7 @@ export class Game {
       if (type === 'nudge') this.glow = 1
       if (type === 'bottom' && state === 'playing') this.arrived = 0
       if (!playing || !sound) continue
-      const down = this.down(stair)
+      const down = stair - walk.from
       if (type === 'push') sound.push(this.spring)
       else if (type === 'land' || type === 'hop') sound.land(this.spring, down, walk.beat * (1 - LAND), type === 'hop')
       else if (type === 'nudge') sound.nudge(this.spring, down)
@@ -284,8 +284,6 @@ export class Game {
       else if (type === 'bottom') { sound.stop(this.spring); sound.bottom(this.spring) }
     }
   }
-  /** Stairs since the last rest, for the note. */
-  private down(stair: number) { let from = stair - 1; while (from > 0 && !this.stairs[from]!.rest) from--; return stair - from }
 
   /** Whether the spring at the bottom is a new one. */
   private found = false

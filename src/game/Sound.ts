@@ -5,7 +5,7 @@ export function readMuted() { try { return localStorage.getItem(KEY) === '1' } c
 export function saveMuted(muted: boolean) { try { localStorage.setItem(KEY, muted ? '1' : '0') } catch { /* Storage may be disabled. */ } }
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11]
-/** Down a major scale, one note for each stair since the last rest, starting an octave up. */
+/** Down a major scale, one note for each stair since the last push, starting an octave up. */
 const stepDown = (note: number, stairs: number) => { const p = 7 - Math.min(stairs, 17), octave = Math.floor(p / 7); return note * 2 ** (octave + SCALE[p - octave * 7]! / 12) }
 const between = (a: number, b: number) => a + Math.random() * (b - a)
 
@@ -70,7 +70,7 @@ export class Sound {
   /** Choosing a spring: its own note. */
   hello(spring: Spring) { this.pluck(spring, spring.note, 0.13); this.pour(spring, 0.25, 0.035, 0.03) }
   push(spring: Spring) { this.burst(0.12, 0.22, 900, 2600, 0.9, 0, 0.08); this.pour(spring, 0.3, 0.03, 0.12) }
-  /** `down` is how many stairs it is from the last rest, and `long` how long the coils take to follow. */
+  /** `down` is how many stairs it is from the last push, and `long` how long the coils take to follow. */
   land(spring: Spring, down: number, long: number, untidy = false) {
     this.pluck(spring, stepDown(spring.note, down), 0.15); this.tone(120, 0.09, 0.16, 0, 70)
     this.pour(spring, long, untidy ? 0.07 : 0.042, 0.02)

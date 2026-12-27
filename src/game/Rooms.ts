@@ -10,7 +10,7 @@ const chance = (seed: number) => () => { seed = (seed * 16807) % 2147483647; ret
 const pick = <T>(from: readonly T[], at: number) => from[((Math.floor(at) % from.length) + from.length) % from.length]!
 /** The wall is this far behind the middle of the stairs. */
 const WALL = -1.55
-const MOON = '#fff0c4', FLAME = '#ff8a24', CORE = '#ffe08a'
+const MOON = '#fff0c4', OUTSIDE = '#3440b8', FLAME = '#ff8a24', CORE = '#ffe08a'
 
 interface Steps { tread: string | readonly string[]; side: string; /** How far down the side goes. */ under: number; lip?: string; runner?: string; planks?: boolean; /** The widest piece, so that the top and the bottom can go round a turret. */ piece?: number }
 function steps(kit: Kit, stairs: readonly Stair[], { tread, side, under, lip, runner, planks, piece = 99 }: Steps) {
@@ -42,12 +42,15 @@ function steps(kit: Kit, stairs: readonly Stair[], { tread, side, under, lip, ru
 function along(stairs: readonly Stair[], every: number, first: number, each: (x: number, y: number, i: number) => void) {
   for (let i = first; i < stairs.length; i += every) { const s = stairs[i]!; each(!i ? s.x + s.deep - 2 : s.x + s.deep / 2, s.y, i) }
 }
-/** A window with the night outside. */
+/** A window with the night outside. An arched one has a full moon, a half or a crescent, and it's different every time. */
 function glass(kit: Kit, x: number, y: number, wide: number, high: number, frame: string, seed: number, arch = false) {
   const z = WALL + 0.04, next = chance(seed + 7)
-  kit.box(x, y, z, wide, high, 0.06, '#3440b8', { glow: true })
-  if (arch) kit.put(new CylinderGeometry(wide / 2, wide / 2, 0.06, 20, 1, false, -Math.PI / 2, Math.PI), '#3440b8', x, y + high / 2, z, { glow: true, turn: [-Math.PI / 2, 0, 0] })
-  kit.put(new CircleGeometry(wide * 0.19, 24), MOON, x + (next() - 0.5) * wide * 0.4, y + high * 0.22, z + 0.05, { glow: true })
+  kit.box(x, y, z, wide, high, 0.06, OUTSIDE, { glow: true })
+  if (arch) kit.put(new CylinderGeometry(wide / 2, wide / 2, 0.06, 20, 1, false, -Math.PI / 2, Math.PI), OUTSIDE, x, y + high / 2, z, { glow: true, turn: [-Math.PI / 2, 0, 0] })
+  const moon = arch ? pick(['full', 'half', 'crescent'] as const, Math.random() * 3) : 'full', r = wide * 0.19, mx = x + (next() - 0.5) * wide * 0.4, my = y + high * 0.22
+  kit.put(new CircleGeometry(r, 24, 1.2, moon === 'half' ? Math.PI : Math.PI * 2), MOON, mx, my, z + 0.05, { glow: true })
+  // The dark part of a crescent is a piece of the sky in front of it.
+  if (moon === 'crescent') kit.put(new CircleGeometry(r * 0.88, 24), OUTSIDE, mx + r * 0.42, my + r * 0.16, z + 0.06, { glow: true })
   for (let i = 0; i < 5; i++) kit.put(new CircleGeometry(0.018, 6), '#ffffff', x + (next() - 0.5) * wide * 0.8, y + (next() - 0.6) * high * 0.8, z + 0.05, { glow: true })
   kit.box(x, y - high / 2 - 0.05, z + 0.1, wide + 0.4, 0.13, 0.34, frame, { bevel: 0.03 })
   if (!arch) {

@@ -22,14 +22,14 @@ const pose = () => {
   splash.style.cssText = 'opacity:1;visibility:visible;transition:none;background:linear-gradient(90deg, rgb(43 26 99 / 0.85), rgb(43 26 99 / 0.5) 36%, transparent 60%)'
   logo.style.cssText = 'left:300px;top:315px;width:470px'
   game.free = () => ({ x: 265, y: 45 })
-  game.ratio = 2; game.resize(); game.settle(); game.walk.push(1)
+  game.ratio = 2; game.resize(); game.settle(); game.walk.push(1, 0.5)
   for (let i = 0; i < 60 * 3.88; i++) game.tick(1 / 60)
   game.near = 0.8; game.tick(0)
   game.tick = () => {}
 }
 const server = await createServer({
   root: ROOT, logLevel: 'error', server: { host: '127.0.0.1', port: 5390, hmr: false, watch: null },
-  plugins: [{ name: 'card', transformIndexHtml: () => [{ tag: 'script', injectTo: 'body', children: `const pose = ${pose}\npose()` }] }],
+  plugins: [{ name: 'card', transformIndexHtml: () => [{ tag: 'script', injectTo: 'body', children: `Math.random = () => 0 // A full moon.\nconst pose = ${pose}\npose()` }] }],
 })
 const work = mkdtempSync(join(tmpdir(), 'card-')), png = join(work, 'card.png')
 try {

@@ -20,7 +20,7 @@ You start with one spring. Another is waiting at the bottom of each staircase, a
 | Pause / take a screenshot | Buttons, top right | Buttons, top right | P or Escape / C |
 | Mute | Button, top left | Button, top left | M |
 
-A nudge just as the spring lands keeps it going. At any other moment it only wobbles, so a wrong tap never hurts. A firm push takes it furthest: too hard, and it skips a stair and lands untidily. Every so often there's a stair where it always stops, so you get a rest.
+A nudge just as the spring lands keeps it going. At any other moment it only wobbles, so a wrong tap never hurts. A firm push takes it furthest: too hard, and it skips a stair and lands untidily. No two pushes go quite as far, and some springs are harder to predict than others. However well you nudge it, it stops every so often, so you get a rest.
 
 | Spring | | Where it is |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Add these to the URL to jump to a view:
 
 ## How it works
 
-There's no physics engine. A walking spring only ever does one thing: one end stays planted while the other lifts off, passes over the top and lands two stairs further on, and then the coils pour across. So the game keeps one number, how much energy the spring has, and draws the coils to match. The same push always gives the same walk.
+There's no physics engine. A walking spring only ever does one thing: one end stays planted while the other lifts off, passes over the top and lands two stairs further on, and then the coils pour across. So the game keeps one number, how much energy the spring has, and draws the coils to match. Each push has some luck in it, more for some springs than others.
 
 - `src/sim/`: the springs, the stairs, the walk and the shape of the coils. It doesn't use three.js and runs on a fixed step, so tests can replay it exactly.
 - `src/game/`: the spring as one long tube (`SpringView.ts`), the five places (`Rooms.ts`, built with `Kit.ts`), the night sky, the synthesised sound, the controls, and the camera and game loop (`Game.ts`).
