@@ -1,6 +1,6 @@
 import type { Spring } from '../sim/Springs.ts'
 
-const KEY = 'one-more-step:muted', LOUD = 1
+const KEY = 'one-step-beyond:muted', LOUD = 1
 export function readMuted() { try { return localStorage.getItem(KEY) === '1' } catch { return false } }
 export function saveMuted(muted: boolean) { try { localStorage.setItem(KEY, muted ? '1' : '0') } catch { /* Storage may be disabled. */ } }
 

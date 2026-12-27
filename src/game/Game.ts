@@ -20,7 +20,7 @@ export interface Options { spring?: SpringId; colour?: ColourId; stairs?: Stairc
 type State = 'home' | 'playing' | 'paused' | 'found'
 interface Saved { found: SpringId[]; /** How many staircases are open. */ open: number; spring: SpringId; stairs: StaircaseId; colours: Record<SpringId, ColourId> }
 
-const KEY = 'one-more-step:saved'
+const KEY = 'one-step-beyond:saved'
 const STEP = 1 / 120
 /** Seconds before the buttons fade, and before the spring on the home screen sets off again. */
 const QUIET = 3, AGAIN = 0.9
@@ -297,7 +297,7 @@ export class Game {
     write(saved)
     const gift = SPRINGS[here.gift], all = saved.found.length === SPRING_IDS.length
     byId('found-title').textContent = this.found ? `You found ${gift.name}!` : 'All the way down.'
-    byId('found-about').textContent = [this.found && gift.about, opened && `The ${STAIRCASES[next].name} stairs are open.`, this.found && all && 'That’s every spring.'].filter(Boolean).join(' ') || 'One more step, and you’d be through the floor.'
+    byId('found-about').textContent = [this.found && gift.about, opened && `The ${STAIRCASES[next].name} stairs are open.`, this.found && all && 'That’s every spring.'].filter(Boolean).join(' ') || 'One step beyond, and you’d be through the floor.'
     byId('onward').textContent = next ? (this.found ? `Take ${gift.name} to the ${STAIRCASES[next].name}` : `On to the ${STAIRCASES[next].name}`) : this.found ? `Walk ${gift.name} down` : 'Down once more'
     byId('again').hidden = !next && !this.found
     this.go('found')
@@ -530,7 +530,7 @@ function read(): Saved {
 function write(saved: Saved) { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch { /* Storage may be disabled. */ } }
 
 async function save(blob: Blob) {
-  const file = new File([blob], 'one-more-step.png', { type: blob.type })
+  const file = new File([blob], 'one-step-beyond.png', { type: blob.type })
   // On an iPhone or iPad only the share sheet can save to Photos.
   if ('standalone' in navigator && navigator.maxTouchPoints > 1 && navigator.canShare?.({ files: [file] })) {
     try { return await navigator.share({ files: [file] }) } catch (error) { if ((error as Error).name === 'AbortError') return }

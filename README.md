@@ -1,12 +1,12 @@
-![One More Step: a rainbow spring walking down the stairs of a castle turret at night.](public/assets/img/og-image.jpg)
+![One Step Beyond: a rainbow spring walking down the stairs of a castle turret at night.](public/assets/img/og-image.jpg)
 
-# One More Step
+# One Step Beyond
 
 > **Every spring has its own rhythm.**
 
-[![Play One More Step](play-the-game.svg)](https://one-more-step.games.trovster.com)
+[![Play One Step Beyond](play-the-game.svg)](https://one-step-beyond.games.trovster.com)
 <br>
-[Find out more](https://games.trovster.com/one-more-step/)
+[Find out more](https://games.trovster.com/one-step-beyond/)
 
 A calm game about pushing a spring down the stairs, built with three.js. Flick it off the top step and watch it walk down, end over end. It might stop on a stair. Give it another push. There's no score, no timer and no way to fail.
 
@@ -61,7 +61,7 @@ The turret is the same list of stairs as the others, bent into a spiral only whe
 The workflow in `.github/workflows/pages.yml` tests, builds and deploys the game. Set the repository's Pages source to **GitHub Actions**. It gets the public URL and base path from GitHub, so it works at a repository path and at a custom domain. To build for a particular URL by hand:
 
 ```sh
-VITE_SITE_URL=https://example.com/one-more-step/ npm run build -- --base=/one-more-step/
+VITE_SITE_URL=https://example.com/one-step-beyond/ npm run build -- --base=/one-step-beyond/
 ```
 
 The build also emits `sw.js`, which stores the whole game so that it plays offline after the first visit (on https or localhost).

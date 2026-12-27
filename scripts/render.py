@@ -196,7 +196,7 @@ def logo():
     size, line, depth = 1.75, 1.22, .34
     cream = material('#fff6e2', .3, .5)
     right = []
-    for i, (word, x) in enumerate((('ONE', 0), ('MORE', .66), ('STEP', 2.3))):
+    for i, (word, x) in enumerate((('ONE', .5), ('STEP', 1.1), ('BEYOND', 0))):
         c = bpy.data.curves.new(word, 'FONT')
         c.body, c.font, c.size, c.space_character = word, font, size, 1.09
         c.extrude, c.bevel_depth, c.bevel_resolution, c.resolution_u = depth - .07, .07, 6, 24

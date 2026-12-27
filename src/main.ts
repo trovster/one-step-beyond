@@ -33,7 +33,7 @@ try {
   if (import.meta.env.DEV) Object.assign(window, { game })
   if (import.meta.hot) import.meta.hot.dispose(() => game.dispose())
 } catch (error) {
-  splash.replaceChildren('One More Step needs WebGL. Turn on graphics acceleration, then reload.')
+  splash.replaceChildren('One Step Beyond needs WebGL. Turn on graphics acceleration, then reload.')
   console.error(error)
 }
 
