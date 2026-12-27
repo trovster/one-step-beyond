@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, CircleGeometry, ConeGeometry, CylinderGeometry, DodecahedronGeometry, IcosahedronGeometry, Matrix4, PlaneGeometry, SphereGeometry, TorusGeometry } from 'three'
+import { BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, ConeGeometry, CylinderGeometry, DodecahedronGeometry, IcosahedronGeometry, Matrix4, PlaneGeometry, SphereGeometry, TorusGeometry } from 'three'
 import type { Group } from 'three'
 import { STAIRCASES } from '../sim/Stairs.ts'
 import type { Stair, StaircaseId } from '../sim/Stairs.ts'
@@ -25,7 +25,10 @@ function steps(kit: Kit, stairs: readonly Stair[], { tread, side, under, lip, ru
       for (let k = 0; k < n; k++) {
         const at = s.x + (k + 0.5) * wide
         kit.box(at + 0.03, s.y - 0.065 - top, 0, wide + 0.06, 0.13, 3, colour, { bevel: 0.035 })
-        kit.box(at, s.y - 0.13 - under / 2, 0, wide, under, 2.86, side, { parts: Math.ceil(under / 0.8) })
+        // Underneath it follows the slope, so there are no gaps to see through from below.
+        const block = new BoxGeometry(wide, under, 2.86, 1, Math.ceil(under / 0.8), 1), p = block.getAttribute('position')
+        for (let j = 0; j < p.count; j++) p.setY(j, p.getY(j) + (0.5 - p.getY(j) / under) * (kit.line(at + p.getX(j)) - s.y))
+        kit.put(block, side, at, s.y - 0.13 - under / 2, 0)
       }
       if (lip) kit.box(s.x + s.deep + 0.055, s.y - 0.065 - top, 0, 0.03, 0.05, 2.9, lip)
     }
