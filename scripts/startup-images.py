@@ -6,7 +6,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public/assets/startup'
-BG = (52, 70, 106)  # #34466a
+BG = (43, 26, 99)  # #2b1a63
 # (css width, css height, pixel ratio)
 DEVICES = [
     (440, 956, 3), (420, 912, 3), (402, 874, 3), (430, 932, 3), (393, 852, 3), (428, 926, 3), (390, 844, 3),
@@ -21,7 +21,7 @@ for w, h, r in DEVICES:
     for orient, (cw, ch) in (('portrait', (w, h)), ('landscape', (h, w))):
         pw, ph = cw * r, ch * r
         img = Image.new('RGB', (pw, ph), BG)
-        lw = round(min(cw * 0.78, 460, ch * 0.9) * r)  # css: width: min(78vw, 460px, 90vh)
+        lw = round(min(cw * 0.78, 460, ch * 0.72) * r)  # css: width: min(78vw, 460px, 72vh)
         lh = round(lw * logo.height / logo.width)
         lg = logo.resize((lw, lh), Image.LANCZOS)
         img.paste(lg, ((pw - lw) // 2, (ph - lh) // 2), lg)

@@ -1,6 +1,7 @@
 name: Deploy Game
 on:
-  # Add `push: branches: [main]` once the game is ready to go live.
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

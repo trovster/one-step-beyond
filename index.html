@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="One More Step" />
     <meta name="application-name" content="One More Step" />
-    <meta name="theme-color" content="#34466a" />
+    <meta name="theme-color" content="#2b1a63" />
     <meta name="description" content="Every spring has its own rhythm. A calm game about pushing a spring down the stairs. Give it a nudge, and see if it makes the next one." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="One More Step" />
@@ -72,15 +72,11 @@
     <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2732x2048.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
     <link rel="manifest" href="%BASE_URL%site.webmanifest" />
     <style>
-      html { background: #34466a; }
+      html { background: #2b1a63; }
       /* Matches the iOS launch images (scripts/startup-images.py). */
-      #splash { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; background: #34466a; color: #fff6e6; font: 600 18px/1.4 ui-rounded, system-ui, sans-serif; text-align: center; transition: opacity 0.4s, visibility 0.4s; }
+      #splash { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; background: #2b1a63; color: #fff6e6; font: 600 18px/1.4 ui-rounded, system-ui, sans-serif; text-align: center; transition: opacity 0.4s, visibility 0.4s; }
       #splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
-      #splash img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(78vw, 460px, 90vh); height: auto; }
-      #splash progress { position: absolute; left: 50%; top: calc(50% + min(78vw, 460px, 90vh) * 0.32 + 20px); translate: -50%; width: 140px; height: 8px; border: 0; border-radius: 4px; overflow: hidden; appearance: none; -webkit-appearance: none; background: rgb(255 246 230 / 0.2); }
-      #splash progress::-webkit-progress-bar { background: none; }
-      #splash progress::-webkit-progress-value { background: #ffc27a; border-radius: 4px; }
-      #splash progress::-moz-progress-bar { background: #ffc27a; }
+      #splash img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(78vw, 460px, 72vh); height: auto; }
     </style>
     <title>One More Step</title>
     <script>
@@ -106,12 +102,57 @@
     </script>
   </head>
   <body>
-    <div id="app" data-state="title">
-      <main id="title">
-        <h1><img class="logo" src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="One More Step: Every spring has its own rhythm." /></h1>
-        <p>Not ready yet. No rush.</p>
+    <div id="app" data-state="home">
+      <div id="stairs"><canvas role="img" aria-label="A spring on a flight of stairs in the evening."></canvas></div>
+      <div class="curtain" aria-hidden="true"></div>
+
+      <main class="home">
+        <header><h1><img src="%BASE_URL%assets/ui/logo.webp" width="1200" height="1171" alt="One More Step: Every spring has its own rhythm." /></h1></header>
+        <form class="panel" id="choose">
+          <fieldset class="springs"><legend>Spring</legend><div></div></fieldset>
+          <fieldset class="colours"><legend>Colour</legend><div></div></fieldset>
+          <fieldset class="places"><legend>Stairs</legend><div></div></fieldset>
+          <p id="about" role="status"></p>
+          <button type="submit" class="main">Start at the top</button>
+        </form>
       </main>
-      <div id="splash" role="status"><img src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="One More Step: Every spring has its own rhythm." /><progress max="1" value="0" aria-label="Loading"></progress></div>
+
+      <div class="foot"><p id="hint" role="status" class="off"></p></div>
+
+      <section class="found" aria-labelledby="found-title">
+        <div class="panel">
+          <h2 id="found-title"></h2>
+          <p id="found-about"></p>
+          <button type="button" id="onward" class="main"></button>
+          <div class="two"><button type="button" id="again">Down again</button><button type="button" id="choose-again">Choose</button></div>
+        </div>
+      </section>
+
+      <section class="paused" aria-labelledby="paused-title">
+        <div class="panel">
+          <h2 id="paused-title">Take your time.</h2>
+          <dl>
+            <div><dt>Push</dt><dd><span class="mouse">Flick the spring, or hold <kbd>Space</kbd> and let go</span><span class="touch">Flick the spring. Firm is best, and too hard skips a stair</span></dd></div>
+            <div><dt>Nudge</dt><dd><span class="mouse">Click or press <kbd>Space</kbd> just as it lands</span><span class="touch">Tap just as it lands</span></dd></div>
+            <div><dt>Look</dt><dd><span class="mouse">Drag the stairs when it has stopped, or <kbd>↑</kbd> <kbd>↓</kbd></span><span class="touch">Drag the stairs when it has stopped</span></dd></div>
+            <div class="mouse"><dt>Keys</dt><dd><span><kbd>P</kbd> pause,</span> <span><kbd>C</kbd> screenshot,</span> <span><kbd>M</kbd> mute</span></dd></div>
+          </dl>
+          <button type="button" id="resume" class="main">Carry on</button>
+          <div class="two"><button type="button" id="top">Back to the top</button><button type="button" id="leave">Choose</button></div>
+        </div>
+      </section>
+
+      <nav class="buttons settings" aria-label="Settings">
+        <button id="mute" type="button" aria-pressed="false" aria-label="Mute">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.7l4.6 4.6M20.6 9.7L16 14.3"/></svg>
+        </button>
+      </nav>
+      <nav class="buttons game" aria-label="Game">
+        <button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+        <button id="photo" type="button" aria-label="Take a screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v10.5H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
+      </nav>
+      <div class="flash" aria-hidden="true"></div>
+      <div id="splash" role="status"><img src="%BASE_URL%assets/ui/logo.webp" width="1200" height="1171" alt="One More Step: Every spring has its own rhythm." /></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

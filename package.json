@@ -12,10 +12,13 @@
     "test": "node --test tests/*.test.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview --host 0.0.0.0",
+    "render": "blender -b -P scripts/render.py --",
     "artwork": "python3 scripts/brand.py",
+    "card": "node scripts/card.mjs",
     "startup": "python3 scripts/startup-images.py > /dev/null"
   },
   "dependencies": {
+    "@fontsource/fredoka": "^6.0.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

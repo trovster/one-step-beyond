@@ -1,15 +1,22 @@
 # Artwork
 
-Add these two pictures, then run `npm run artwork`. It needs Python with Pillow.
+A rainbow spring walking down the stairs of a castle turret at night: violet stone, torchlight and a moonlit window. In the logo, the three words are the stairs.
 
-| File | What it has to be |
+`scripts/render.py` models and lights all of it, so there are no source files to keep. It needs [Blender](https://www.blender.org) 5, and `npm ci` for the font.
+
+| Command | Makes |
 | --- | --- |
-| `brand/logo.png` | The lettering with the tagline, on a transparent background, at least 2400 px wide |
-| `brand/icon.png` | A square with no transparency and no rounded corners, at least 1024 px. A picture, not lettering: it has to be recognisable at 32 px |
+| `npm run render` | `brand/lettering.webp`, `brand/icon.png` and `brand/scene.webp` |
+| `npm run render -- draft icon out=/tmp/drafts` | A quick, small version of one or more of them (`logo`, `icon`, `scene`), in another folder |
+| `npm run artwork` | The logo and icons in `public/assets/ui/`, from `brand/`. Needs Python with Pillow |
+| `npm run card` | The social card, from the running game. Needs Playwright's headless Chromium or Chrome, and Python with Pillow |
+| `npm run startup` | The launch images |
 
-- **The logo** (`public/assets/ui/logo.webp`) is trimmed to its edges and made 1200 px wide. The script prints its height, which goes on both logo `<img>` tags in `index.html`.
+- **The logo** (`public/assets/ui/logo.webp`) is the lettering with the tagline and a dark edge added, trimmed and made 1200 px wide. The script prints its height, which goes on both logo `<img>` tags in `index.html`.
 - **Icons** (`public/assets/ui/`) are square and full-bleed, because iOS and Android cut their own corners.
-- **Launch images** (`public/assets/startup/`) aren't committed: the workflow makes them before each build, and `npm run startup` makes them here. The matching `<link>` tags are in `index.html`, so add new devices to both.
-- **The social card** (`public/assets/img/og-image.jpg`, 1200 × 630) comes last, from the running game.
+- **The scene** (`brand/scene.webp`, 2400 × 1200) has no logo on it. It shows how the game should look, and isn't part of the download.
+- **Launch images** (`public/assets/startup/`) aren't committed: the workflow makes them before each build. The matching `<link>` tags are in `index.html`, so add new devices to both.
+- **The social card** (`public/assets/img/og-image.jpg`, 1200 × 630) is the logo beside Rainbow, half way over a stair of the turret. `scripts/card.mjs` sets up the scene and comes out the same every time, so run it again if the spring or the turret changes.
+- **The font** is [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License), in the logo and in the game.
 
-The page background, `#splash`, the launch images, the manifest and `theme-color` all use `#34466a` until the artwork settles the colour. The logo is the same size on the loading screen and in the launch images. If you change one, change them all.
+The page background, `#splash`, the launch images, the manifest and `theme-color` all use `#2b1a63`. The logo is the same size on the loading screen and in the launch images. If you change one, change them all.
